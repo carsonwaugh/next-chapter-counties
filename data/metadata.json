@@ -1,0 +1,90 @@
+{
+  "rows": 3222,
+  "eligible_counties": 1358,
+  "excluded_counties": 1864,
+  "coverage": {
+    "rent_2026_09": 1358,
+    "employment_growth_pct": 3210,
+    "education_pct": 3143
+  },
+  "joins": [
+    {
+      "source": "education",
+      "spine_in": 3222,
+      "source_in": 3152,
+      "matched": 3144,
+      "unmatched_spine": 78,
+      "unmatched_source": 8,
+      "spine_examples": [
+        {
+          "GEOID": "72001",
+          "USPS": "PR",
+          "NAME": "Adjuntas Municipio"
+        },
+        {
+          "GEOID": "72003",
+          "USPS": "PR",
+          "NAME": "Aguada Municipio"
+        },
+        {
+          "GEOID": "72005",
+          "USPS": "PR",
+          "NAME": "Aguadilla Municipio"
+        }
+      ],
+      "source_examples": [
+        {
+          "GEOID": "09001"
+        },
+        {
+          "GEOID": "09003"
+        },
+        {
+          "GEOID": "09005"
+        }
+      ]
+    },
+    {
+      "source": "employment",
+      "spine_in": 3222,
+      "source_in": 3233,
+      "matched": 3221,
+      "unmatched_spine": 1,
+      "unmatched_source": 12,
+      "spine_examples": [
+        {
+          "GEOID": "15005",
+          "USPS": "HI",
+          "NAME": "Kalawao County"
+        }
+      ],
+      "source_examples": [
+        {
+          "GEOID": "02201"
+        },
+        {
+          "GEOID": "02232"
+        },
+        {
+          "GEOID": "02261"
+        }
+      ]
+    }
+  ],
+  "benton": [
+    {
+      "GEOID": "05007",
+      "USPS": "AR",
+      "NAME": "Benton County",
+      "rent_2026_09": 1607.4823556154,
+      "employment_growth_pct": 16.3118330038,
+      "education_pct": 67.04617258,
+      "POPESTIMATE2024": 321566.0,
+      "Employed_2018": 129967.0,
+      "Employed_2023": 151167.0,
+      "latitude": 36.337819,
+      "longitude": -94.256298
+    }
+  ],
+  "education_source_url": "https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025_v3.csv"
+}
