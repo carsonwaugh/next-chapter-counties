@@ -1,5 +1,7 @@
 # Home for the Holidays
 
+Live app: https://home-for-the-holidays-counties.streamlit.app/
+
 A Christmas-themed Streamlit capstone for FINN 43203: explore US counties using rent, employment growth and education.
 
 ## Run

@@ -9,6 +9,6 @@
 - New education source hash and pull timestamp were added to the local raw manifest.
 - Education raw fraction conversion, employment-growth formula and Benton County spot check are recorded in data/metadata.json and DATA_NOTES.md.
 
-Deployment is verified separately once a public URL is available.
+Deployment verified on Streamlit Community Cloud, Python 3.12.16, December 11, 2026: https://home-for-the-holidays-counties.streamlit.app/ . Browser confirmed Christmas layout, 1,358-county ranking and two-county comparison loaded successfully.
 
 Christmas redesign: automated scoring and interaction checks passed again; festive desktop layout inspected in browser.
