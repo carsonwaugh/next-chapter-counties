@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import hashlib
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -9,8 +10,9 @@ from village import CSS,village_scene
 HERE=Path(__file__).resolve().parent
 st.set_page_config(page_title='Home for the Holidays | North Star Village',page_icon='🎄',layout='wide')
 @st.cache_data
-def load():return pd.read_csv(HERE/'data/counties.csv',dtype={'GEOID':str}),json.loads((HERE/'data/metadata.json').read_text())
-source,meta=load();source['County']=source.NAME+', '+source.USPS
+def load(data_version):return pd.read_csv(HERE/'data/counties.csv',dtype={'GEOID':str}),json.loads((HERE/'data/metadata.json').read_text())
+data_version=hashlib.sha256((HERE/'data/counties.csv').read_bytes()+(HERE/'data/metadata.json').read_bytes()).hexdigest()
+source,meta=load(data_version);source['County']=source.NAME+', '+source.USPS
 st.markdown(CSS,unsafe_allow_html=True)
 with st.sidebar:
     st.markdown('### 🎄 The Wish List Workshop')
