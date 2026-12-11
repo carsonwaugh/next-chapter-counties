@@ -19,10 +19,13 @@ with st.sidebar:
     st.caption('Pack your priorities. Find your next place to call home.')
     snowfall=st.toggle('Let it snow',value=True)
     lights=st.toggle('Light the village tree',value=True)
-    if (HERE/'assets/holiday_bells.wav').exists():
-        with st.expander('A little Christmas music'):
-            st.caption('Optional instrumental Jingle Bells. Press play when you want music.')
-            st.audio(str(HERE/'assets/holiday_bells.wav'))
+    st.markdown('#### 🎵 Christmas village radio')
+    muted=st.toggle('Mute Christmas music',value=False,key='mute_music')
+    if not muted:
+        st.audio(str(HERE/'assets/silent_night_village.wav'),format='audio/wav',loop=True,autoplay=True,alt='Silent Night, a gentle instrumental Christmas arrangement with bells and warm accompaniment, playing on repeat.')
+        st.caption('Silent Night · looping instrumental. If it is quiet, press play once to enable sound. Use the player to pause or adjust volume.')
+    else:
+        st.caption('Music muted. Turn the switch off to restart the music.')
     st.divider()
     profile=st.selectbox('Choose a wish-list starter',['A little of everything','A cozy budget','A career leap','A curious mind','Out and about'])
     presets={'A little of everything':[5,5,5,5,5,5],'A cozy budget':[10,4,3,5,3,7],'A career leap':[3,8,6,3,4,10],'A curious mind':[4,5,10,3,5,5],'Out and about':[4,4,3,7,10,5]}
