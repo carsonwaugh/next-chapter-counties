@@ -21,3 +21,7 @@ Christmas redesign: automated scoring and interaction checks passed again; festi
 - AppTest: five sliders, zero weights, priority profiles, climate range changes, empty budget result, state filter, and a missing-data comparison pass.
 - Browser: original full village scene, gift cards, night palette and five controls rendered successfully.
 - Optional music is synthesized from a public-domain Jingle Bells melody; no external player or autoplay.
+
+## Current six-factor update — December 11, 2026
+
+Finance-industry pay added using private-sector NAICS 52 QCEW county records. 1,333 counties have all six factors. The same scoring, climate reversal, fixed-universe, zero-weight, profile, filter and missing-data comparison checks passed with six importance sliders. Source withholding is treated as missing, not zero. County spot checks: Benton AR $90,979 and Washington AR $87,005 annual average pay (2024).

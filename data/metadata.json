@@ -1,13 +1,14 @@
 {
   "rows": 3222,
-  "eligible_counties": 1348,
-  "excluded_counties": 1874,
+  "eligible_counties": 1333,
+  "excluded_counties": 1889,
   "coverage": {
     "rent_2026_09": 1358,
     "employment_growth_pct": 3210,
     "education_pct": 3143,
     "climate_months": 3133,
-    "recreation_per_10k": 2496
+    "recreation_per_10k": 2496,
+    "finance_avg_annual_pay_2024": 2653
   },
   "joins": [
     {
@@ -127,6 +128,36 @@
         }
       ],
       "source_examples": []
+    },
+    {
+      "source": "finance industry pay",
+      "spine_in": 3222,
+      "source_in": 3205,
+      "matched": 3202,
+      "unmatched_spine": 20,
+      "unmatched_source": 3,
+      "spine_examples": [
+        {
+          "GEOID": "02013",
+          "USPS": "AK",
+          "NAME": "Aleutians East Borough"
+        },
+        {
+          "GEOID": "02158",
+          "USPS": "AK",
+          "NAME": "Kusilvak Census Area"
+        },
+        {
+          "GEOID": "06003",
+          "USPS": "CA",
+          "NAME": "Alpine County"
+        }
+      ],
+      "source_examples": [
+        "78010",
+        "78020",
+        "78030"
+      ]
     }
   ],
   "benton": [
@@ -174,6 +205,37 @@
       "temp_12": 42.3,
       "recreation_establishments": 109,
       "recreation_per_10k": 3.3896618424
+    }
+  ],
+  "finance_pay_source": "BLS QCEW 2024 annual, private ownership 5, NAICS 52, county aggregation 74",
+  "benton_six_factor": [
+    {
+      "GEOID": "05007",
+      "USPS": "AR",
+      "NAME": "Benton County",
+      "rent_2026_09": 1607.4823556154,
+      "employment_growth_pct": 16.3118330038,
+      "education_pct": 67.04617258,
+      "POPESTIMATE2024": 321566.0,
+      "Employed_2018": 129967.0,
+      "Employed_2023": 151167.0,
+      "latitude": 36.337819,
+      "longitude": -94.256298,
+      "temp_01": 36.86,
+      "temp_02": 41.09,
+      "temp_03": 50.71,
+      "temp_04": 57.71,
+      "temp_05": 66.34,
+      "temp_06": 75.7,
+      "temp_07": 79.39,
+      "temp_08": 77.2,
+      "temp_09": 72.43,
+      "temp_10": 60.42,
+      "temp_11": 49.2,
+      "temp_12": 42.3,
+      "recreation_establishments": 109.0,
+      "recreation_per_10k": 3.3896618424,
+      "finance_avg_annual_pay_2024": 90979
     }
   ]
 }

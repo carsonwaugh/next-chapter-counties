@@ -1,7 +1,7 @@
-"""Transparent five-factor scoring; presentation does not change this arithmetic."""
+"""Transparent six-factor scoring; presentation does not change this arithmetic."""
 import pandas as pd
 MONTHS=[f'temp_{m:02}' for m in range(1,13)]
-FACTORS={'rent_2026_09':('Rent',True),'employment_growth_pct':('Employment growth',False),'education_pct':('Education',False),'climate_months':('Climate fit',False),'recreation_per_10k':('Recreation',False)}
+FACTORS={'rent_2026_09':('Rent',True),'employment_growth_pct':('Employment growth',False),'education_pct':('Education',False),'climate_months':('Climate fit',False),'recreation_per_10k':('Recreation',False),'finance_avg_annual_pay_2024':('Finance-industry pay',False)}
 def with_climate(data,comfort_range=(45,75)):
     low,high=comfort_range
     if low>high:raise ValueError('Temperature bounds are reversed.')
