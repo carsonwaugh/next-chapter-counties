@@ -2,7 +2,7 @@
 
 Live app: https://home-for-the-holidays-counties.streamlit.app/
 
-A Christmas-themed Streamlit capstone for FINN 43203: explore US counties using rent, employment growth and education.
+A Christmas-village-themed Streamlit capstone for FINN 43203: explore US counties using rent, employment growth, education, climate fit and recreation.
 
 ## Run
 
@@ -18,9 +18,9 @@ The repository contains only the application, its small derived county CSV, prep
 
 - Lower monthly Zillow rent is preferred (September 2026).
 - Higher percentage growth in employed residents is preferred (USDA ERS/BLS, 2018 to 2023).
-- Higher share of adults ages 25–44 with some post-secondary education is preferred (County Health Rankings 2025 release, underlying ACS 2019–2023).
+- Higher share of adults ages 25Ã¢â‚¬â€œ44 with some post-secondary education is preferred (County Health Rankings 2025 release, underlying ACS 2019Ã¢â‚¬â€œ2023).
 
-A fixed complete-case universe of 1,358 counties is used. Best-to-worst average ranks become scores: 100 * (N - rank)/(N - 1). Ties share the average rank. A weighted average of scores produces fit. Importance sliders are normalized; all-zero weights do not produce a ranking. State and rent filters do not change the percentile universe. Every county remains available for comparison, including incomplete records.
+A fixed complete-case universe of 1,348 counties is used. Best-to-worst average ranks become scores: 100 * (N - rank)/(N - 1). Ties share the average rank. A weighted average of scores produces fit. Importance sliders are normalized; all-zero weights do not produce a ranking. State and rent filters do not change the percentile universe. Every county remains available for comparison, including incomplete records.
 
 ## Data and provenance
 
@@ -46,3 +46,11 @@ Scoring was checked using a small independently understandable example and rever
 ## Christmas design
 
 Evergreen, cranberry and gold palette; original illustrated winter village; decorative string lights; optional gentle snowfall with reduced-motion support. Theme changes do not alter ranking logic or source data.
+
+## Five-factor Christmas village update
+
+The current app uses five factors. Climate fit counts months with 2015–2024 mean temperatures in the visitor's chosen inclusive Fahrenheit range (default 45–75). NOAA state identifiers are translated using the documented state table before joining. Recreation is NAICS sector 71 employer establishments in 2023 per 10,000 residents in Census 2024 population. Missing published sector records are not set to zero.
+
+1,348 counties have all five factors and complete twelve-month temperatures. Climate preference changes recompute climate scores on that same universe. The app has a monthly climate comparison chart, original animated SVG village, light/snow controls, optional public-domain Jingle Bells synthesized locally, and five-factor contribution charts. Motion respects reduced-motion preferences; music does not autoplay. Detailed new-source provenance is in VILLAGE_DATA_NOTES.md.
+
+Rebuild locally against the original FDA-Housing project by first running data/preparation.py --project-root PATH, then data/preparation_village.py --project-root PATH. Those preparation scripts require openpyxl for the original USDA workbook; that build-only dependency is unnecessary on Streamlit Cloud, where the prepared CSV is used. Raw source files stay outside this public repo.

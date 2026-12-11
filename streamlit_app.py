@@ -3,171 +3,143 @@ import json
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from scoring import FACTORS,prepare_scores,rank_counties
+from scoring import FACTORS,MONTHS,with_climate,prepare_scores,rank_counties
+from village import CSS,village_scene
 
 HERE=Path(__file__).resolve().parent
-st.set_page_config(page_title='Home for the Holidays | County guide',page_icon='🎄',layout='wide')
+st.set_page_config(page_title='Home for the Holidays | North Star Village',page_icon='🎄',layout='wide')
 @st.cache_data
-def load():
-    return pd.read_csv(HERE/'data/counties.csv',dtype={'GEOID':str}),json.loads((HERE/'data/metadata.json').read_text())
-df,meta=load();df['County']=df.NAME+', '+df.USPS
-scored=prepare_scores(df)
-colors={'Rent':'#27634A','Employment growth':'#A73447','Education':'#B58B35'}
-st.markdown('''<style>
-.stApp {background:#F8FAF6;color:#183C32;background-image:radial-gradient(#B9CABB45 .7px,transparent .7px);background-size:20px 20px;}
-h1,h2,h3 {letter-spacing:-.035em;} h1 {font-family:Georgia,serif!important;font-size:3.5rem!important;font-weight:500!important;color:#173E30!important;}
-[data-testid="stSidebar"] {background:#E6EEE7;border-right:1px solid #C9D7C9;}
-[data-testid="stMetric"] {background:#FFFDF8;border:1px solid #D9DECE;border-top:3px solid #B89349;border-radius:12px;padding:18px;}
-[data-testid="stMetricValue"] {color:#8B2436;} .eyebrow {font-size:14px;letter-spacing:.16em;color:#8B2436;font-weight:700;margin-top:16px;}
-.hero-note {font-size:18px;max-width:820px;color:#53655D;margin-bottom:20px;line-height:1.6;}
-.stButton>button,.stFormSubmitButton>button {border-radius:8px;}
-[data-baseweb="tab-list"]{border-bottom:1px solid #CDD8CE;}
-.winter-scene {border-radius:18px;overflow:hidden;margin:12px 0 24px;background:#123A2F;}
-.winter-scene svg{display:block;width:100%;height:auto;max-height:180px;}
-.christmas-lights{display:flex;justify-content:space-around;height:24px;border-top:2px solid #567466;margin:0 0 16px;}
-.christmas-lights i{width:9px;height:13px;background:#B62F45;border-radius:0 0 60% 60%;box-shadow:0 3px 12px #B62F4540;}
-.christmas-lights i:nth-child(3n+1){background:#D5AA55;box-shadow:0 3px 12px #D5AA5560;}
-.christmas-lights i:nth-child(3n+2){background:#3C795B;}
-.snowfall{pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:2;}
-.snowfall span{position:absolute;top:-30px;color:#A8BFB0;opacity:.5;font-size:16px;animation:fall 18s linear infinite;}
-@keyframes fall{to{transform:translate(35px,105vh);}}
-@media(prefers-reduced-motion:reduce){.snowfall{display:none;}}
-@media(max-width:700px){h1{font-size:2.4rem!important;}.winter-scene svg{min-height:90px;}}
-</style>''',unsafe_allow_html=True)
-st.markdown('<div class="christmas-lights" aria-hidden="true">'+'<i></i>'*30+'</div>',unsafe_allow_html=True)
-st.markdown('<div class="eyebrow">HOME FOR THE HOLIDAYS · YOUR NEXT CHAPTER STARTS HERE</div>',unsafe_allow_html=True)
-st.title('Find a place to hang your stockings.')
-st.markdown('<div class="hero-note">A little Christmas spirit. A real-world decision. Build your county wish list around rent, employment growth, and education—and unwrap the trade-offs behind every match.</div>',unsafe_allow_html=True)
-st.markdown('''<div class="winter-scene" role="img" aria-label="A peaceful snowy village with evergreen trees, warm windows, and a starry sky"><svg viewBox="0 0 1100 170" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#123A2F"/><stop offset="1" stop-color="#2C5946"/></linearGradient><g id="tree"><path d="M0 0L-22 40H-14L-32 65H32L14 40H22Z" fill="#183F32"/><path d="M0 0L-18 34H18Z" fill="#E0EBDF"/><path d="M-20 48L-30 63H30L20 48L7 53Z" fill="#D2E2D1"/><rect x="-3" y="65" width="6" height="14" fill="#704E3B"/></g></defs>
-<rect width="1100" height="170" fill="url(#sky)"/><circle cx="920" cy="36" r="17" fill="#F5E3B2"/>
-<g fill="#DFE7D0"><circle cx="50" cy="31" r="1.6"/><circle cx="130" cy="56" r="1.4"/><circle cx="220" cy="23" r="1.4"/><circle cx="335" cy="46" r="1.6"/><circle cx="460" cy="21" r="1.5"/><circle cx="570" cy="43" r="1.5"/><circle cx="715" cy="25" r="1.5"/><circle cx="820" cy="63" r="1.4"/><circle cx="1010" cy="54" r="1.5"/></g>
-<path d="M0 130Q200 76 390 125T760 118T1100 111V170H0Z" fill="#D0E0D0"/><path d="M0 151Q220 120 400 149T800 145T1100 143V170H0Z" fill="#F2F5E9"/>
-<use href="#tree" x="85" y="63"/><use href="#tree" x="155" y="80"/><use href="#tree" x="1000" y="59"/><use href="#tree" x="1055" y="83"/><use href="#tree" x="795" y="73"/>
-<rect x="480" y="88" width="105" height="61" rx="2" fill="#9B3D41"/><path d="M464 91L533 43L600 91Z" fill="#F7F6EA"/><path d="M475 91L533 52L589 91Z" fill="#624338"/><rect x="500" y="105" width="21" height="22" fill="#F0CF7F"/><rect x="546" y="105" width="21" height="22" fill="#F0CF7F"/><rect x="526" y="119" width="14" height="30" fill="#5A3D32"/>
-<path d="M0 168Q400 143 520 157T1100 160" fill="none" stroke="#FFFFFF" stroke-width="10"/>
-</svg></div>''',unsafe_allow_html=True)
+def load():return pd.read_csv(HERE/'data/counties.csv',dtype={'GEOID':str}),json.loads((HERE/'data/metadata.json').read_text())
+source,meta=load();source['County']=source.NAME+', '+source.USPS
+st.markdown(CSS,unsafe_allow_html=True)
 with st.sidebar:
-    st.header('Your Christmas wish list')
-    snowfall=st.toggle('Gentle snowfall',value=True,help='Decorative only. Respects reduced-motion settings.')
-    profile=st.selectbox('Start with a priority',['Balanced','Rent first','Career first','Education first'])
-    presets={'Balanced':[5,5,5],'Rent first':[8,4,3],'Career first':[3,8,4],'Education first':[3,4,8]}
-    with st.form('priorities'):
-        st.caption('Choose importance from 0 (ignore) to 10 (highest), then apply.')
-        a=st.slider('Lower rent',0,10,presets[profile][0],key='rent_'+profile)
-        b=st.slider('Employment growth',0,10,presets[profile][1],key='jobs_'+profile)
-        c=st.slider('Education',0,10,presets[profile][2],key='edu_'+profile)
-        st.form_submit_button('Unwrap my matches',type='primary',width='stretch')
-    weights=dict(zip(FACTORS,[a,b,c]));total=sum(weights.values())
-    st.subheader('Weights used')
-    for col,(label,_) in FACTORS.items():st.write(f'{label}: **{weights[col]/total:.0%}**' if total else f'{label}: —')
-    st.caption('Scores always use the same complete-data county set. Filters narrow your view; they do not change scores.')
+    st.markdown('### 🎄 The Wish List Workshop')
+    st.caption('Pack your priorities. Find your next place to call home.')
+    snowfall=st.toggle('Let it snow',value=True)
+    lights=st.toggle('Light the village tree',value=True)
+    if (HERE/'assets/holiday_bells.wav').exists():
+        with st.expander('A little Christmas music'):
+            st.caption('Optional instrumental Jingle Bells. Press play when you want music.')
+            st.audio(str(HERE/'assets/holiday_bells.wav'))
     st.divider()
-    chosen_states=st.multiselect('Show states',sorted(scored.USPS.unique()),placeholder='All states')
+    profile=st.selectbox('Choose a wish-list starter',['A little of everything','A cozy budget','A career leap','A curious mind','Out and about'])
+    presets={'A little of everything':[5,5,5,5,5],'A cozy budget':[10,4,3,5,3],'A career leap':[3,10,6,3,4],'A curious mind':[4,5,10,3,5],'Out and about':[4,4,3,7,10]}
+    with st.form('priorities'):
+        st.caption('Importance: 0 = ignore, 10 = counts most. Apply to unwrap your ranking.')
+        values=[]
+        for i,(col,(label,_)) in enumerate(FACTORS.items()):values.append(st.slider(label,0,10,presets[profile][i],key=col+'_'+profile))
+        comfort=st.slider('My comfortable monthly average (°F)',0,100,(45,75),help='Climate fit counts months whose 2015–2024 mean is inside this inclusive range. It does not count comfortable days.')
+        st.form_submit_button('🎁 Unwrap my matches',type='primary',width='stretch')
+    weights=dict(zip(FACTORS,values));total=sum(values)
+    st.subheader('Your weights')
+    for col,(label,_) in FACTORS.items():st.write(f'{label}: **{weights[col]/total:.1%}**' if total else f'{label}: —')
+    st.caption('Rounded display; scores use full precision. Temperature preferences change climate fit, not the eligible county set.')
+    st.divider()
+    chosen_states=st.multiselect('States on your list',sorted(source.USPS.unique()),placeholder='All states')
     budget=st.number_input('Maximum monthly rent ($; 0 = no limit)',min_value=0,value=0,step=100)
-    st.caption('September 2026 rent · historical employment growth, 2018–2023 · education, 2019–2023')
-ranked=rank_counties(scored,weights) if total else None
-k1,k2,k3=st.columns(3)
-k1.metric('Counties you can rank',f'{len(scored):,}')
-k2.metric('Counties in the source spine',f'{len(df):,}')
-k3.metric('Factors in your decision','3')
-st.caption(f'{meta["excluded_counties"]:,} counties lack at least one factor and are excluded from rankings. Missing does not mean zero.')
-ranking,compare,explore,method=st.tabs(['Your county wish list','Compare two homes','Explore the winter map','How this works'])
-formats={'Fit score':'%.2f','Monthly rent ($)':'$%.2f','Employment growth (%)':'%.2f','Education (%)':'%.2f'}
-def display_table(d):
-    return d.rename(columns={'rent_2026_09':'Monthly rent ($)','employment_growth_pct':'Employment growth (%)','education_pct':'Education (%)'})
-def style_chart(fig):
-    fig.update_layout(font=dict(family='Arial',color='#183C32',size=14),paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',margin=dict(l=10,r=10,t=35,b=10),legend_title_text='')
-    return fig
+    st.caption('Filters narrow the list without changing national scores.')
+df=with_climate(source,comfort);scored=prepare_scores(source,comfort);ranked=rank_counties(scored,weights) if total else None
+st.markdown('<div class="eyebrow">HOME FOR THE HOLIDAYS · A CHRISTMAS VILLAGE FOR YOUR NEXT CHAPTER</div>',unsafe_allow_html=True)
+st.title('Follow your North Star.\nFind your place to call home.')
+st.markdown('<div class="hero-note">Welcome to the village. Bring five wishes for your next chapter—an affordable home, a growing employment base, an educated community, your kind of weather, and things to do. We’ll help you find where they come together.</div>',unsafe_allow_html=True)
+st.markdown(village_scene(lights),unsafe_allow_html=True)
+st.markdown('<div class="gift-row">'+''.join(f'<div class="gift"><b>{title}</b><small>{desc}</small></div>' for title,desc in [('🏠 A cozy home','Lower monthly rent'),('💼 A fresh start','Employment growth'),('📚 A curious community','Post-secondary education'),('🧣 Your kind of weather',f'Monthly means: {comfort[0]}–{comfort[1]}°F'),('🎠 A lively town','Recreation businesses per resident')])+'</div>',unsafe_allow_html=True)
+k1,k2,k3=st.columns(3);k1.metric('Counties ready to unwrap',f'{len(scored):,}');k2.metric('Counties in the source table',f'{len(df):,}');k3.metric('Wishes in your ranking',str(len(FACTORS)))
+st.caption(f'{len(df)-len(scored):,} counties lack at least one factor. They remain in the county lookup and comparison. Missing values are not zero.')
+ranking,compare,explore,method=st.tabs(['🎁 Your gift list','🏘️ Two places to call home','🗺️ The village atlas','📜 The village ledger'])
+labels={'rent_2026_09':'Monthly rent ($)','employment_growth_pct':'Employment growth (%)','education_pct':'Education (%)','climate_months':'Comfortable months','recreation_per_10k':'Recreation businesses / 10k people'}
+formats={'Fit score':'%.2f','Monthly rent ($)':'$%.2f','Employment growth (%)':'%.2f','Education (%)':'%.2f','Comfortable months':'%.0f','Recreation businesses / 10k people':'%.2f'}
+config={k:st.column_config.NumberColumn(k,format=v) for k,v in formats.items()}
+colors={'Rent':'#77B99C','Employment growth':'#DE7284','Education':'#E3BC69','Climate fit':'#81BDD8','Recreation':'#BC9ED8'}
+def tabular(d):return d.rename(columns=labels)
+def chart(fig):
+    fig.update_layout(font=dict(family='Arial',color='#F2E8D2',size=14),paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',margin=dict(l=10,r=10,t=30,b=10),legend_title_text='')
+    fig.update_xaxes(gridcolor='#48616A55');fig.update_yaxes(gridcolor='#48616A55');return fig
 with ranking:
-    st.header('Your county wish list')
+    st.header('A shortlist worth coming home to')
     if ranked is None:st.warning('Give at least one factor a positive weight to calculate a ranking.')
     else:
         view=ranked.copy()
         if chosen_states:view=view[view.USPS.isin(chosen_states)]
         if budget:view=view[view.rent_2026_09.le(budget)]
-        st.caption(f'{len(view):,} counties match your filters. National ranks are among all {len(ranked):,} eligible counties. Ties are ordered by county code.')
+        st.caption(f'{len(view):,} counties match your filters. National ranks use all {len(scored):,} eligible counties.')
         if view.empty:st.info('No counties match these filters. Raise your rent limit or choose other states.')
         else:
-            winner=view.iloc[0]
-            st.subheader(f'At the top of your list: {winner.County}')
-            st.write(f'**{winner["Fit score"]:.2f}/100 fit** · ${winner.rent_2026_09:,.0f}/month rent · {winner.employment_growth_pct:+.1f}% employment growth · {winner.education_pct:.1f}% some post-secondary education')
-            table=display_table(view[['National rank','County','Fit score']+list(FACTORS)])
-            st.dataframe(table.head(25),hide_index=True,width='stretch',column_config={k:st.column_config.NumberColumn(k,format=v) for k,v in formats.items()})
-            st.download_button('Download my full ranking',table.to_csv(index=False).encode(),'holiday_county_wish_list.csv','text/csv')
-            st.subheader('What drives the top ten?')
-            pieces=[]
-            for _,r in view.head(10).iterrows():
-                for col,(label,_) in FACTORS.items():pieces.append({'County':r.County,'Factor':label,'Fit-score points':r[col+'_contribution']})
-            fig=px.bar(pd.DataFrame(pieces),x='Fit-score points',y='County',color='Factor',orientation='h',color_discrete_map=colors,category_orders={'County':view.head(10).County.tolist()},labels={'Fit-score points':'Contribution to fit score (points out of 100)'})
-            st.plotly_chart(style_chart(fig),width='stretch')
+            winner=view.iloc[0];st.subheader(f'⭐ At the top of your list: {winner.County}')
+            st.write(f'**{winner["Fit score"]:.2f}/100 fit** · ${winner.rent_2026_09:,.0f}/month rent · {winner.employment_growth_pct:+.1f}% employment growth · {winner.climate_months:.0f} comfortable months · {winner.recreation_per_10k:.2f} recreation businesses per 10,000 residents')
+            table=tabular(view[['National rank','County','Fit score']+list(FACTORS)])
+            st.dataframe(table.head(25),hide_index=True,width='stretch',column_config=config)
+            st.download_button('Take my gift list with me',table.to_csv(index=False).encode(),'holiday_county_ranking.csv','text/csv')
+            st.subheader('What is inside each match?')
+            pieces=[{'County':r.County,'Factor':label,'Fit-score points':r[col+'_contribution']} for _,r in view.head(10).iterrows() for col,(label,_) in FACTORS.items()]
+            st.plotly_chart(chart(px.bar(pd.DataFrame(pieces),x='Fit-score points',y='County',color='Factor',orientation='h',color_discrete_map=colors,category_orders={'County':view.head(10).County.tolist()},labels={'Fit-score points':'Contribution to fit score (points out of 100)'})),width='stretch')
 with compare:
-    st.header('Two places to call home.')
-    options=sorted(df.County);ca,cb=st.columns(2)
-    left=ca.selectbox('First county',options,index=options.index('Benton County, AR'))
-    right=cb.selectbox('Second county',options,index=options.index('Washington County, AR'))
-    pair=df[df.County.isin([left,right])].copy().set_index('County').reindex(list(dict.fromkeys([left,right]))).reset_index()
-    raw=display_table(pair[['County']+list(FACTORS)])
-    st.dataframe(raw,hide_index=True,width='stretch',column_config={k:st.column_config.NumberColumn(k,format=v) for k,v in formats.items()})
-    st.caption('Employment growth is 2018–2023; education is the share of adults ages 25–44 with some post-secondary education, 2019–2023.')
+    st.header('Two doorsteps. Two possible futures.')
+    options=sorted(df.County);a,b=st.columns(2)
+    first=a.selectbox('First county',options,index=options.index('Benton County, AR'))
+    second=b.selectbox('Second county',options,index=options.index('Washington County, AR'))
+    pair=df.set_index('County').reindex(list(dict.fromkeys([first,second]))).reset_index()
+    st.dataframe(tabular(pair[['County']+list(FACTORS)]),hide_index=True,width='stretch',column_config=config)
+    st.caption(f'Climate fit means months with 2015–2024 average temperatures between {comfort[0]}°F and {comfort[1]}°F, inclusive. Recreation is 2023 businesses per 2024 population.')
     for _,r in pair.iterrows():
         missing=[label for col,(label,_) in FACTORS.items() if pd.isna(r[col])]
         if missing:st.info(f'{r.County} is not ranked: missing '+', '.join(missing)+'.')
     if ranked is not None:
-        rp=ranked[ranked.County.isin([left,right])]
+        rp=ranked[ranked.County.isin([first,second])]
         if not rp.empty:
-            st.dataframe(rp[['County','National rank','Fit score']],hide_index=True,width='stretch')
-            points=[]
-            for _,r in rp.iterrows():
-                for col,(label,_) in FACTORS.items():points.append({'County':r.County,'Factor':label,'Percentile score':r[col+'_score']})
-            fig=px.bar(pd.DataFrame(points),x='Factor',y='Percentile score',color='County',barmode='group',range_y=[0,100],color_discrete_sequence=['#27634A','#A73447'])
-            st.plotly_chart(style_chart(fig),width='stretch')
-    st.caption('A percentile score is relative to eligible counties. It is not a forecast or a probability of success.')
+            st.dataframe(rp[['County','National rank','Fit score']],hide_index=True,width='stretch',column_config=config)
+            points=[{'County':r.County,'Factor':label,'Percentile score':r[col+'_score']} for _,r in rp.iterrows() for col,(label,_) in FACTORS.items()]
+            st.plotly_chart(chart(px.bar(pd.DataFrame(points),x='Factor',y='Percentile score',color='County',barmode='group',range_y=[0,100],color_discrete_sequence=['#77B99C','#E3BC69'])),width='stretch')
+    st.subheader('A year of weather, side by side')
+    temperatures=pair[['County']+MONTHS].melt(id_vars='County',var_name='Month',value_name='Temperature (°F)');temperatures['Month']=temperatures.Month.map(dict(zip(MONTHS,['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'])))
+    fig=px.line(temperatures,x='Month',y='Temperature (°F)',color='County',markers=True,color_discrete_sequence=['#77B99C','#E3BC69']);fig.add_hrect(y0=comfort[0],y1=comfort[1],fillcolor='#77B99C',opacity=.12,line_width=0)
+    st.plotly_chart(chart(fig),width='stretch');st.caption('Shaded band: your preferred range. County monthly averages over 2015–2024, not a forecast or a snowfall estimate.')
 with explore:
-    st.header('A world of possibilities, wrapped in data.')
-    fig=px.scatter(scored,x='rent_2026_09',y='employment_growth_pct',color='education_pct',hover_name='County',color_continuous_scale='Greens',labels={'rent_2026_09':'Monthly rent, September 2026 ($)','employment_growth_pct':'Employment change, 2018–2023 (%)','education_pct':'Some post-secondary education (%)'})
-    st.plotly_chart(style_chart(fig),width='stretch')
-    st.subheader('Where the eligible counties are')
-    st.map(scored[['latitude','longitude']].dropna(),latitude='latitude',longitude='longitude',size=30,color='#27634A')
-    st.caption('Dots mark Census county internal points. Coverage is concentrated in counties with Zillow rent observations.')
-    with st.expander('Look up any county and its data coverage'):
+    st.header('Explore beyond your own snow globe')
+    colorfactor=st.selectbox('Color the trade-off chart by',['Education','Recreation','Climate fit']);colorcol={'Education':'education_pct','Recreation':'recreation_per_10k','Climate fit':'climate_months'}[colorfactor]
+    st.plotly_chart(chart(px.scatter(scored,x='rent_2026_09',y='employment_growth_pct',color=colorcol,hover_name='County',color_continuous_scale=['#376876','#F0D18B'],labels=labels)),width='stretch')
+    st.subheader('The places on the map')
+    st.map(scored[['latitude','longitude']].dropna(),latitude='latitude',longitude='longitude',size=30,color='#D8AE5A')
+    st.caption('Census county internal points. The map shows the eligible ranking universe, not all counties.')
+    with st.expander('Find any county, including those missing a factor'):
         query=st.text_input('Search county or state',placeholder='For example: Benton or AR')
         browser=df[df.County.str.contains(query,case=False,regex=False)] if query else df
-        st.dataframe(display_table(browser[['GEOID','County']+list(FACTORS)]),hide_index=True,width='stretch')
-    st.download_button('Download the app’s county data',df.drop(columns='County').to_csv(index=False).encode(),'home_for_the_holidays_counties.csv','text/csv')
+        st.dataframe(tabular(browser[['GEOID','County']+list(FACTORS)]),hide_index=True,width='stretch',column_config=config)
+    st.download_button('Download all county factors',df.to_csv(index=False).encode(),'holiday_county_factors.csv','text/csv')
 with method:
-    st.header('How this works')
-    st.write('Home for the Holidays compares county-level indicators for a finance graduate exploring places to live. It does not estimate a finance salary or promise a job.')
-    st.subheader('Three factors, with their sources')
-    st.markdown('''| Factor | Measure and period | Better when | Source |
+    st.header('The village ledger: how this works')
+    st.write('A festive guide with transparent arithmetic. Five county-level indicators help you explore places to live; the app does not estimate a finance graduate salary or promise a job.')
+    st.markdown('''| Factor | Measure and date | Better when | Source |
 |---|---|---|---|
-| Rent | Zillow Observed Rent Index, September 2026, monthly dollars | Lower | [Zillow Research](https://www.zillow.com/research/data/), course snapshot dated October 26, 2026, pulled November 3, 2026 |
-| Employment growth | 100 × (employed residents in 2023 / employed residents in 2018 − 1) | Higher | [USDA ERS County-level Data Sets](https://www.ers.usda.gov/data-products/county-level-data-sets), Unemployment2023 workbook, pulled November 3, 2026; underlying BLS LAUS |
-| Education | Adults ages 25–44 with some post-secondary education, percent; ACS 2019–2023 | Higher | [County Health Rankings & Roadmaps, 2025 annual release](https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation), downloaded December 11, 2026 |
+| Rent | Monthly Zillow Observed Rent Index, September 2026 | Lower | [Zillow Research](https://www.zillow.com/research/data/); course snapshot October 26, pulled November 3, 2026 |
+| Employment growth | 100 × (2023 employed residents / 2018 employed residents − 1) | Higher | [USDA ERS](https://www.ers.usda.gov/data-products/county-level-data-sets), Unemployment2023; underlying BLS LAUS; pulled November 3, 2026 |
+| Education | Adults ages 25–44 with some post-secondary education (%), ACS 2019–2023 | Higher | [County Health Rankings 2025 release](https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation); pulled December 11, 2026 |
+| Climate fit | Number of calendar months whose 2015–2024 average temperature is in your selected inclusive range | More months | [NOAA nClimDiv county data](https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current/), December 7, 2026 vintage; pulled December 11, 2026 |
+| Recreation | Arts, entertainment and recreation employer establishments (NAICS 71), 2023, per 10,000 residents in 2024 | Higher | [Census County Business Patterns 2023](https://www.census.gov/data/datasets/2023/econ/cbp/2023-cbp.html), with Census Vintage 2024 population; pulled December 11, 2026 |
 ''')
-    st.caption('Education is a new source joined for this capstone. Gazetteer geography/coordinates: Census 2025 county gazetteer. Population context: Census Vintage 2024 estimates.')
-    st.subheader('From priorities to fit scores')
-    st.write(f'We use a fixed set of {len(scored):,} counties with all three factors, even when a weight is zero. Each factor is ranked best to worst: lower rent ranks first; higher growth and education rank first. Ties receive the average of the ranks they occupy.')
+    st.subheader('From wishes to weights to scores')
+    st.write(f'The ranking uses a fixed set of {len(scored):,} counties with all five factors, including all twelve monthly temperatures. Zero weights do not change eligibility. Each factor receives a best-to-worst average rank: lower rent ranks first; higher growth, education, comfortable-month count and recreation rank first. Ties receive average ranks.')
     st.code('factor score = 100 × (N − average rank) / (N − 1)\nfit score = sum(factor score × importance) / sum(importance)',language=None)
-    st.write('N is the eligible county count. With no ties, best is 100 and worst is 0; tied values share a score. A one-county input receives 50. Sliders range from 0 to 10. Displayed weights are normalized to sum to 100%; calculations use full precision. All-zero priorities produce no ranking. Fit-score ties are ordered by five-character county code. Filters do not recompute percentiles.')
+    st.write('N is the eligible county count. With no ties, best is 100 and worst is 0. Ties share scores, including climate counties with the same number of months. If every value is identical, every county scores 50. A one-county universe also scores 50. Importance sliders run from 0 to 10 and are normalized by their sum. All-zero priorities produce no ranking. Scores use full precision; displays are rounded. Exact fit-score ties are ordered by text county code. Filters do not recompute percentiles.')
+    st.write(f'Your climate preference is {comfort[0]}–{comfort[1]}°F. We average each calendar month across ten years, require ten valid observations per month, and count means within that range. Changing the range recomputes climate scores and the weighted ranking on the same county universe. Temperature is not snowfall; daily extremes and humidity are not modeled.')
     if ranked is not None:
         r=ranked[ranked.GEOID.eq('05007')].iloc[0]
-        st.write(f'Check the arithmetic for Benton County: rent score {r.rent_2026_09_score:.4f}, employment score {r.employment_growth_pct_score:.4f}, education score {r.education_pct_score:.4f}. With importance values {a}, {b}, {c}, its fit score is {r["Fit score"]:.4f}.')
-    st.subheader('Coverage and caveats')
-    st.dataframe(pd.DataFrame({'Factor':['Rent','Employment growth','Education'],'Counties with a value':[meta['coverage'][k] for k in FACTORS]}),hide_index=True)
-    st.write(f'The source spine contains {len(df):,} counties/county equivalents; {len(scored):,} have all three factors, and {len(df)-len(scored):,} are excluded. Missing values are never changed to zero. All counties remain available in the comparison and county lookup. Invalid or zero employment baselines yield a missing growth rate.')
-    st.markdown('''- Rent coverage favors larger markets; this is not a ranking of every American county. ZORI is an index-based typical market rent, not a guaranteed apartment quote or total living cost.
-- Employment is a historical change in employed residents, not finance openings, workplace jobs, a forecast, or a measure adjusted for working-age population.
-- Education describes residents, not college quality or local training availability. It does not imply that one community is inherently better.
-- Source years and geographic definitions differ. Old Connecticut county codes do not match the newer planning-region spine and are not forced to match.
-- Rents exclude utilities and moving costs; taxes, transport, insurance, salary, and personal circumstances are not modeled.
-- County averages can hide neighborhood differences. Use the shortlist to guide further research, not as a complete relocation decision.
+        explanation=' + '.join(f'{weights[col]} × {r[col+"_score"]:.4f}' for col in FACTORS)
+        st.write(f'Benton County example: ({explanation}) / {total} = {r["Fit score"]:.4f}.')
+    st.subheader('Coverage and limitations')
+    coverage=[meta['coverage'].get(c,meta['coverage'].get('climate_months')) for c in FACTORS]
+    st.dataframe(pd.DataFrame({'Factor':[v[0] for v in FACTORS.values()],'Counties with a value':coverage}),hide_index=True)
+    st.write(f'All {len(df):,} counties remain in lookup and comparison. {len(scored):,} can be ranked; {len(df)-len(scored):,} lack at least one factor. Missing values remain blank, never zero. The original local county_table.csv is preserved; app extensions are saved separately.')
+    st.markdown('''- Rent coverage favors larger markets. ZORI is a typical market-rent index, not a guaranteed apartment quote or total cost of living.
+- Employment growth measures employed residents across all industries, not finance openings, workplace jobs, or a forecast. Zero or missing baselines yield missing growth.
+- Education describes residents, not college quality or local education access.
+- Recreation counts employer businesses in a broad sector. Free parks, all attractions, quality, and distance to individual venues are not measured. Missing sector records are not assumed to be zero. The population denominator is one year newer than the business count.
+- NOAA uses a different state numbering system; its documented state table was translated to Census FIPS before joining. Old county boundaries can leave unmatched records, including Connecticut planning regions. D.C. lacks a matching climate record here.
+- Population, rents, education, business counts and climate refer to different periods. No live conditions are claimed. Taxes, utilities, transport, insurance, salary and neighborhood variation are not modeled.
+- Snow, glowing lights, a sleigh and music are decorative; none affects the data or fit score.
 ''')
     st.subheader('Join audit')
-    for audit in meta['joins']:
-        st.write(f"{audit['source'].title()}: {audit['source_in']:,} county source rows left-joined onto {audit['spine_in']:,} unique text FIPS keys; {audit['matched']:,} matched, {audit['unmatched_spine']:,} unmatched spine rows, {audit['unmatched_source']:,} unmatched source rows. All {meta['rows']:,} spine rows survived.")
-    st.caption('Built from the student’s FDA-Housing county table. Data snapshots are fixed; this app does not claim live market conditions.')
-st.divider();st.caption('HOME FOR THE HOLIDAYS · A festive wish list. A transparent decision. A new place to call home.')
-if snowfall:
-    st.markdown('<div class="snowfall" aria-hidden="true">'+''.join(f'<span style="left:{i*6.1}%;animation-delay:-{i*1.7}s;animation-duration:{16+i%5*3}s">❄</span>' for i in range(17))+'</div>',unsafe_allow_html=True)
-
+    for audit in meta['joins']:st.write(f"{audit['source'].title()}: {audit['source_in']:,} prepared county records left-joined to {audit['spine_in']:,} spine records; {audit['matched']:,} matches, {audit['unmatched_spine']:,} unmatched spine records, {audit['unmatched_source']:,} unmatched source records. Spine rows retained: {meta['rows']:,}.")
+    st.caption('Map coordinates: Census 2025 county gazetteer internal points. Five-character county identifiers remain text. Original raw downloads are kept locally with hashes and a manifest.')
+st.divider();st.caption('HOME FOR THE HOLIDAYS · Follow your North Star. Find your place to call home. 🎄')
+if snowfall:st.markdown('<div class="snowfall" aria-hidden="true">'+''.join(f'<span style="left:{i*4.1}%;font-size:{10+i%4*4}px;animation-delay:-{i*1.7}s;animation-duration:{18+i%5*3}s">❄</span>' for i in range(25))+'</div>',unsafe_allow_html=True)

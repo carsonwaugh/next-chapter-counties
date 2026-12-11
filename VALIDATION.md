@@ -12,3 +12,12 @@
 Deployment verified on Streamlit Community Cloud, Python 3.12.16, December 11, 2026: https://home-for-the-holidays-counties.streamlit.app/ . Browser confirmed Christmas layout, 1,358-county ranking and two-county comparison loaded successfully.
 
 Christmas redesign: automated scoring and interaction checks passed again; festive desktop layout inspected in browser.
+
+## Five-factor village update — December 11, 2026
+
+- 1,348 complete five-factor counties; all 3,222 source spine rows retained.
+- Climate test: a preferred 50–70°F range selects the synthetic 60°F county; changing to 75–85°F selects the 80°F county. Missing monthly temperature excludes that county.
+- Weighted contribution sums equal fit scores; scores remain in [0,100].
+- AppTest: five sliders, zero weights, priority profiles, climate range changes, empty budget result, state filter, and a missing-data comparison pass.
+- Browser: original full village scene, gift cards, night palette and five controls rendered successfully.
+- Optional music is synthesized from a public-domain Jingle Bells melody; no external player or autoplay.

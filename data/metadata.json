@@ -1,11 +1,13 @@
 {
   "rows": 3222,
-  "eligible_counties": 1358,
-  "excluded_counties": 1864,
+  "eligible_counties": 1348,
+  "excluded_counties": 1874,
   "coverage": {
     "rent_2026_09": 1358,
     "employment_growth_pct": 3210,
-    "education_pct": 3143
+    "education_pct": 3143,
+    "climate_months": 3133,
+    "recreation_per_10k": 2496
   },
   "joins": [
     {
@@ -69,6 +71,62 @@
           "GEOID": "02261"
         }
       ]
+    },
+    {
+      "source": "climate",
+      "spine_in": 3222,
+      "source_in": 3142,
+      "matched": 3133,
+      "unmatched_spine": 89,
+      "unmatched_source": 9,
+      "spine_examples": [
+        {
+          "GEOID": "09110",
+          "USPS": "CT",
+          "NAME": "Capitol Planning Region"
+        },
+        {
+          "GEOID": "09120",
+          "USPS": "CT",
+          "NAME": "Greater Bridgeport Planning Region"
+        },
+        {
+          "GEOID": "09130",
+          "USPS": "CT",
+          "NAME": "Lower Connecticut River Valley Planning Region"
+        }
+      ],
+      "source_examples": [
+        "09001",
+        "09003",
+        "09005"
+      ]
+    },
+    {
+      "source": "recreation",
+      "spine_in": 3222,
+      "source_in": 2496,
+      "matched": 2496,
+      "unmatched_spine": 726,
+      "unmatched_source": 0,
+      "spine_examples": [
+        {
+          "GEOID": "01027",
+          "USPS": "AL",
+          "NAME": "Clay County"
+        },
+        {
+          "GEOID": "01029",
+          "USPS": "AL",
+          "NAME": "Cleburne County"
+        },
+        {
+          "GEOID": "01035",
+          "USPS": "AL",
+          "NAME": "Conecuh County"
+        }
+      ],
+      "source_examples": []
     }
   ],
   "benton": [
@@ -86,5 +144,36 @@
       "longitude": -94.256298
     }
   ],
-  "education_source_url": "https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025_v3.csv"
+  "education_source_url": "https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025_v3.csv",
+  "climate_period": "2015\u20132024 monthly means, requiring all ten years per month",
+  "recreation_period": "2023 employer establishments / 2024 population",
+  "benton_village": [
+    {
+      "GEOID": "05007",
+      "USPS": "AR",
+      "NAME": "Benton County",
+      "rent_2026_09": 1607.4823556154,
+      "employment_growth_pct": 16.3118330038,
+      "education_pct": 67.04617258,
+      "POPESTIMATE2024": 321566.0,
+      "Employed_2018": 129967.0,
+      "Employed_2023": 151167.0,
+      "latitude": 36.337819,
+      "longitude": -94.256298,
+      "temp_01": 36.86,
+      "temp_02": 41.09,
+      "temp_03": 50.71,
+      "temp_04": 57.71,
+      "temp_05": 66.34,
+      "temp_06": 75.7,
+      "temp_07": 79.39,
+      "temp_08": 77.2,
+      "temp_09": 72.43,
+      "temp_10": 60.42,
+      "temp_11": 49.2,
+      "temp_12": 42.3,
+      "recreation_establishments": 109,
+      "recreation_per_10k": 3.3896618424
+    }
+  ]
 }

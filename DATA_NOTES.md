@@ -1,8 +1,12 @@
+# Initial three-factor preparation (historical)
+
+The current five-factor app adds climate and recreation; see VILLAGE_DATA_NOTES.md for the current 1,348-county ranking universe.
+
 # Capstone factor preparation
 
 ## Source and pull date
 
-Education: County Health Rankings & Roadmaps 2025 annual release, downloaded December 11, 2026 from https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025_v3.csv. Original publisher: University of Wisconsin Population Health Institute. Measure: some post-secondary education among adults ages 25–44; underlying ACS 2019–2023 estimates. Employment: existing USDA ERS workbook, 2018 and 2023 employed residents. Rent: existing Zillow September 2026 snapshot.
+Education: County Health Rankings & Roadmaps 2025 annual release, downloaded December 11, 2026 from https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025_v3.csv. Original publisher: University of Wisconsin Population Health Institute. Measure: some post-secondary education among adults ages 25â€“44; underlying ACS 2019â€“2023 estimates. Employment: existing USDA ERS workbook, 2018 and 2023 employed residents. Rent: existing Zillow September 2026 snapshot.
 
 ## Rows and unit of observation
 
@@ -10,7 +14,7 @@ Education valid geographic records: 3204; county-only: 3152. Final spine: 3222 c
 
 ## Period
 
-Education 2019–2023, employment change 2018–2023, rent September 2026.
+Education 2019â€“2023, employment change 2018â€“2023, rent September 2026.
 
 ## Missing and duplicates
 
