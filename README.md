@@ -1,6 +1,6 @@
-# Next Chapter
+# Home for the Holidays
 
-An original Streamlit capstone for FINN 43203: explore US counties using rent, employment growth and education.
+A Christmas-themed Streamlit capstone for FINN 43203: explore US counties using rent, employment growth and education.
 
 ## Run
 
@@ -40,3 +40,7 @@ Employment growth is historical change in employed residents, not finance job va
 ## Verification
 
 Scoring was checked using a small independently understandable example and reversed preferences. Interface checks cover initial rendering, zero weights, profiles, state filters, empty rent filters, and comparison selections. Additional verification results are in VALIDATION.md.
+
+## Christmas design
+
+Evergreen, cranberry and gold palette; original illustrated winter village; decorative string lights; optional gentle snowfall with reduced-motion support. Theme changes do not alter ranking logic or source data.

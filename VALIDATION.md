@@ -10,3 +10,5 @@
 - Education raw fraction conversion, employment-growth formula and Benton County spot check are recorded in data/metadata.json and DATA_NOTES.md.
 
 Deployment is verified separately once a public URL is available.
+
+Christmas redesign: automated scoring and interaction checks passed again; festive desktop layout inspected in browser.
