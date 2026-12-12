@@ -1,12 +1,12 @@
 {
   "rows": 3222,
-  "eligible_counties": 1333,
-  "excluded_counties": 1889,
+  "eligible_counties": 1334,
+  "excluded_counties": 1888,
   "coverage": {
     "rent_2026_09": 1358,
     "employment_growth_pct": 3210,
     "education_pct": 3143,
-    "climate_months": 3133,
+    "climate_months": 3134,
     "recreation_per_10k": 2496,
     "finance_avg_annual_pay_2024": 2653
   },
@@ -77,9 +77,9 @@
       "source": "climate",
       "spine_in": 3222,
       "source_in": 3142,
-      "matched": 3133,
-      "unmatched_spine": 89,
-      "unmatched_source": 9,
+      "matched": 3134,
+      "unmatched_spine": 88,
+      "unmatched_source": 8,
       "spine_examples": [
         {
           "GEOID": "09110",
@@ -176,7 +176,7 @@
     }
   ],
   "education_source_url": "https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2025_v3.csv",
-  "climate_period": "2015\u20132024 monthly means, requiring all ten years per month",
+  "climate_period": "2015\u00e2\u20ac\u201c2024 monthly means, requiring all ten years per month",
   "recreation_period": "2023 employer establishments / 2024 population",
   "benton_village": [
     {
@@ -191,6 +191,7 @@
       "Employed_2023": 151167.0,
       "latitude": 36.337819,
       "longitude": -94.256298,
+      "finance_avg_annual_pay_2024": 90979.0,
       "temp_01": 36.86,
       "temp_02": 41.09,
       "temp_03": 50.71,

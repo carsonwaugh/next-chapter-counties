@@ -14,7 +14,7 @@ Raw finance file: 4,603 rows, 38 columns. Select private ownership 5, county sec
 
 ## Missing and duplicates
 
-Prepared keys are unique. Suppressed county pay rows: 551; all withheld pay stays missing. Nonpositive pay is not treated as a true zero. Complete six-factor app counties: 1,333.
+Prepared keys are unique. Suppressed county pay rows: 551; all withheld pay stays missing. Nonpositive pay is not treated as a true zero. Complete six-factor app counties: 1,334.
 
 ## Cleaning
 

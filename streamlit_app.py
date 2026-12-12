@@ -51,7 +51,7 @@ st.markdown(village_scene(lights),unsafe_allow_html=True)
 st.markdown('<div class="gift-row">'+''.join(f'<div class="gift"><b>{title}</b><small>{desc}</small></div>' for title,desc in [('🏠 A cozy home','Lower monthly rent'),('💼 A fresh start','Employment growth'),('📚 A curious community','Post-secondary education'),('🧣 Your kind of weather',f'Monthly means: {comfort[0]}–{comfort[1]}°F'),('🎠 A lively town','Recreation businesses per resident'),('💰 Finance-industry pay','Higher annual workplace pay')])+'</div>',unsafe_allow_html=True)
 k1,k2,k3=st.columns(3);k1.metric('Counties ready to unwrap',f'{len(scored):,}');k2.metric('Counties in the source table',f'{len(df):,}');k3.metric('Wishes in your ranking',str(len(FACTORS)))
 st.caption(f'{len(df)-len(scored):,} counties lack at least one factor. They remain in the county lookup and comparison. Missing values are not zero.')
-ranking,compare,explore,method=st.tabs(['🎁 Your gift list','🏘️ Two places to call home','🗺️ The village atlas','📜 The village ledger'])
+ranking,compare,explore,method=st.tabs(['🎁 Your gift list','🏘️ Two places to call home','🗺️ The village atlas','📜 How this works'])
 labels={'rent_2026_09':'Monthly rent ($)','employment_growth_pct':'Employment growth (%)','education_pct':'Education (%)','climate_months':'Comfortable months','recreation_per_10k':'Recreation businesses / 10k people','finance_avg_annual_pay_2024':'Finance-industry annual pay ($)'}
 formats={'Fit score':'%.2f','Monthly rent ($)':'$%.2f','Employment growth (%)':'%.2f','Education (%)':'%.2f','Comfortable months':'%.0f','Recreation businesses / 10k people':'%.2f','Finance-industry annual pay ($)':'$%.0f'}
 config={k:st.column_config.NumberColumn(k,format=v) for k,v in formats.items()}
@@ -113,7 +113,7 @@ with explore:
         st.dataframe(tabular(browser[['GEOID','County']+list(FACTORS)]),hide_index=True,width='stretch',column_config=config)
     st.download_button('Download all county factors',df.to_csv(index=False).encode(),'holiday_county_factors.csv','text/csv')
 with method:
-    st.header('The village ledger: how this works')
+    st.header('How this works · the village ledger')
     st.write('A festive guide with transparent arithmetic. Six county-level indicators help you explore places to live; the app does not estimate a finance graduate salary or promise a job.')
     st.markdown('''| Factor | Measure and date | Better when | Source |
 |---|---|---|---|
@@ -141,7 +141,7 @@ with method:
 - Employment growth measures employed residents across all industries, not finance openings, workplace jobs, or a forecast. Zero or missing baselines yield missing growth.
 - Education describes residents, not college quality or local education access.
 - Recreation counts employer businesses in a broad sector. Free parks, all attractions, quality, and distance to individual venues are not measured. Missing sector records are not assumed to be zero. The population denominator is one year newer than the business count.
-- NOAA uses a different state numbering system; its documented state table was translated to Census FIPS before joining. Old county boundaries can leave unmatched records, including Connecticut planning regions. D.C. lacks a matching climate record here.
+- NOAA uses a different state numbering system; its documented state table was translated to Census FIPS before joining. Old county boundaries can leave unmatched records, including Connecticut planning regions. NOAA's official county crosswalk handles Washington, D.C.'s special 18511 → 11001 code.
 - Population, rents, education, business counts and climate refer to different periods. No live conditions are claimed. Taxes, utilities, transport, insurance, salary and neighborhood variation are not modeled.
 - Finance-industry pay covers all occupations and experience levels at private finance-and-insurance establishments. It is total annual wages divided by annual-average employment, can include bonuses, and is based on job location. It is not a starting salary, a specific finance occupation, take-home pay, or the pay of finance workers at firms in other industries. Confidentiality-suppressed values remain missing and are never zero-filled.
 - Snow, glowing lights, a sleigh and music are decorative; none affects the data or fit score.

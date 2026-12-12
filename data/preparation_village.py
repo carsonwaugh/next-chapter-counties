@@ -7,12 +7,14 @@ R=Path(args.project_root).resolve();spine=pd.read_csv(R/'capstone/data/counties.
 # NOAA state table from county-readme.txt; state numbers are not Census FIPS.
 postal='AL AZ AR CA CO CT DE FL GA ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY HI AK'.split()
 pop=pd.read_csv(R/'data_clean/county_table.csv',dtype={'GEOID':str,'STATE':str});fips=dict(zip(pop.USPS,pop.STATE));state_map={f'{i:02}':fips[v] for i,v in enumerate(postal,1)}
+cw=pd.read_csv(R/'data_raw/noaa_county_crosswalk_2026-12-11.txt',sep=r'\s+',skiprows=2,dtype=str)
+county_overrides=dict(zip(cw.NCDC_FIPS_ID,cw.POSTAL_FIPS_ID))
 rows=[];raw_count=0
 for line in (R/'data_raw/noaa_county_temperature_2026-12-11.txt').open():
  raw_count+=1;year=int(line[7:11])
  if 2015<=year<=2024:
   assert line[5:7]=='02'
-  rows.append([state_map[line[:2]]+line[2:5],year,*map(float,line[11:].split())])
+  rows.append([county_overrides.get(line[:5],state_map[line[:2]]+line[2:5]),year,*map(float,line[11:].split())])
 months=[f'temp_{m:02}' for m in range(1,13)];t=pd.DataFrame(rows,columns=['GEOID','year']+months)
 t[months]=t[months].mask(t[months].le(-90));climate=t.groupby('GEOID',as_index=False)[months].mean();counts=t.groupby('GEOID')[months].count();climate=climate.set_index('GEOID');climate[months]=climate[months].where(counts.eq(10));climate=climate.reset_index()
 with zipfile.ZipFile(R/'data_raw/cbp23co_2026-12-11.zip') as z:cbp=pd.read_csv(z.open('cbp23co.txt'),dtype=str)
@@ -30,7 +32,7 @@ meta=json.loads((R/'capstone/data/metadata.json').read_text());meta['joins']=[j 
 required=['rent_2026_09','employment_growth_pct','education_pct','recreation_per_10k']+months
 meta.update(eligible_counties=int(s[required].notna().all(axis=1).sum()),excluded_counties=int(s[required].isna().any(axis=1).sum()))
 meta['coverage'].update(climate_months=int(s[months].notna().all(axis=1).sum()),recreation_per_10k=int(s.recreation_per_10k.notna().sum()))
-meta['climate_period']='2015â€“2024 monthly means, requiring all ten years per month';meta['recreation_period']='2023 employer establishments / 2024 population';meta['benton_village']=json.loads(s.loc[s.GEOID.eq('05007')].to_json(orient='records'))
+meta['climate_period']='2015Ã¢â‚¬â€œ2024 monthly means, requiring all ten years per month';meta['recreation_period']='2023 employer establishments / 2024 population';meta['benton_village']=json.loads(s.loc[s.GEOID.eq('05007')].to_json(orient='records'))
 (R/'capstone/data/metadata.json').write_text(json.dumps(meta,indent=2),encoding='utf-8')
 records=json.loads((R/'work/village_pulls.json').read_text());sizes=[raw_count,3107,len((R/'data_raw/noaa_county_readme_2026-12-11.txt').read_bytes().splitlines()),len(cbp)]
 manifest=R/'data_raw/manifest.csv'
@@ -52,7 +54,7 @@ for name,d,keys in [('NOAA selected decade',t,['GEOID','year']),('CBP county fil
   typ='whole number' if isnum and (v%1==0).all() else 'decimal' if isnum else 'text'
   schema.append((col,typ,a.iloc[0] if len(a) else 'missing'))
   if isnum:numeric[col]=pd.to_numeric(d[col])
- txt=[f'# {name}',f'1. Rows and columns: {len(d):,} Ã— {len(d.columns)}. NOAA full raw file has {raw_count:,} county-year rows; this inspection uses the fixed decade selected for the app.' if name.startswith('NOAA selected') else f'1. Rows and columns: {len(d):,} Ã— {len(d.columns)}.','2. Unit: county-year for temperatures; county-industry for CBP; county correspondence for crosswalk.',f'3. Key: {keys}; duplicate occurrences: {int(d.duplicated(keys).sum())}. Geographic identifiers read as text, preserving zeros.','4. Columns',table(['Column','Type','Example'],schema),'Date-like row columns: year is a whole-number year, not a date.','5. Period: temperatures 2015â€“2024, no skipped years per county; CBP 2023; crosswalk has no temporal series.','6. Missing',table(['Column','Count','Share'],[(c,int(d[c].isna().sum()),f'{d[c].isna().mean():.4%}') for c in d]),f'7. Exact duplicates: {int(d.duplicated().sum())}; duplicate key occurrences: {int(d.duplicated(keys).sum())}.','8. Numeric summaries',table(['Column','Minimum','Median','Mean','Maximum'],[(c,*[round(float(v),5) for v in [a.min(),a.median(),a.mean(),a.max()]]) for c,a in numeric.items()]),'9. Text value frequencies (fewer than 60 distinct values)']
+ txt=[f'# {name}',f'1. Rows and columns: {len(d):,} Ãƒâ€” {len(d.columns)}. NOAA full raw file has {raw_count:,} county-year rows; this inspection uses the fixed decade selected for the app.' if name.startswith('NOAA selected') else f'1. Rows and columns: {len(d):,} Ãƒâ€” {len(d.columns)}.','2. Unit: county-year for temperatures; county-industry for CBP; county correspondence for crosswalk.',f'3. Key: {keys}; duplicate occurrences: {int(d.duplicated(keys).sum())}. Geographic identifiers read as text, preserving zeros.','4. Columns',table(['Column','Type','Example'],schema),'Date-like row columns: year is a whole-number year, not a date.','5. Period: temperatures 2015Ã¢â‚¬â€œ2024, no skipped years per county; CBP 2023; crosswalk has no temporal series.','6. Missing',table(['Column','Count','Share'],[(c,int(d[c].isna().sum()),f'{d[c].isna().mean():.4%}') for c in d]),f'7. Exact duplicates: {int(d.duplicated().sum())}; duplicate key occurrences: {int(d.duplicated(keys).sum())}.','8. Numeric summaries',table(['Column','Minimum','Median','Mean','Maximum'],[(c,*[round(float(v),5) for v in [a.min(),a.median(),a.mean(),a.max()]]) for c,a in numeric.items()]),'9. Text value frequencies (fewer than 60 distinct values)']
  for c in d:
   if c not in numeric and d[c].nunique()<60:txt+=[c,table(['Value','Count'],list(d[c].value_counts(dropna=False).items()))]
  txt+=['10. Shape: wide monthly temperatures; long county-industry CBP; county-to-county-code mapping crosswalk.'];reports_text.append('\n\n'.join(txt))
@@ -69,7 +71,7 @@ NOAA full raw county-year rows: {raw_count:,}. Selected decade: {len(t):,}, aggr
 
 ## Period
 
-Climate: arithmetic monthly averages over 2015â€“2024, requiring ten observations for every calendar month. Recreation: 2023 establishments divided by 2024 resident population, times 10,000.
+Climate: arithmetic monthly averages over 2015Ã¢â‚¬â€œ2024, requiring ten observations for every calendar month. Recreation: 2023 establishments divided by 2024 resident population, times 10,000.
 
 ## Missing and duplicates
 
@@ -77,7 +79,7 @@ Prepared county keys are unique. NOAA missing sentinels <= -90 become missing on
 
 ## Cleaning
 
-Translate NOAA's two-digit state index using its documented state table to Census FIPS, then concatenate the original county suffix. Retain all original raw fields. Aggregate repeated county-year climate records to monthly averages. Filter CBP to sector 71---- (arts, entertainment and recreation) only, excluding other industry levels before joining; select published establishment counts. No raw files changed.
+Use NOAA's official county crosswalk wherever supplied, including the special D.C. code 18511 -> 11001; otherwise translate its two-digit state index using the documented state table and concatenate the original county suffix. Retain all original raw fields. Aggregate repeated county-year climate records to monthly averages. Filter CBP to sector 71---- (arts, entertainment and recreation) only, excluding other industry levels before joining; select published establishment counts. No raw files changed.
 
 ## Combining
 
